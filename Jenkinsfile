@@ -18,21 +18,33 @@ pipeline {
 
         stage('Verify') {
             steps {
-                echo 'Verifying build output...'
-                sh 'echo "All stages completed successfully on $(date)"'
+                sh 'echo "All stages completed on $(date)"'
             }
         }
     }
 
     post {
         success {
-            echo 'BUILD SUCCEEDED - Email notification will be sent.'
+            emailext(
+                to: 'your-email@gmail.com',
+                subject: "BUILD SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """<h2 style="color:green;">Build Succeeded</h2>
+                    <p><b>Job:</b> ${env.JOB_NAME}</p>
+                    <p><b>Build Number:</b> ${env.BUILD_NUMBER}</p>
+                    <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>""",
+                mimeType: 'text/html'
+            )
         }
         failure {
-            echo 'BUILD FAILED - Email notification will be sent.'
-        }
-        always {
-            echo 'Pipeline finished.'
+            emailext(
+                to: 'your-email@gmail.com',
+                subject: "BUILD FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """<h2 style="color:red;">Build Failed</h2>
+                    <p><b>Job:</b> ${env.JOB_NAME}</p>
+                    <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>""",
+                mimeType: 'text/html'
+            )
         }
     }
 }
+
